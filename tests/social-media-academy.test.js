@@ -70,4 +70,8 @@ test('learners can export their progress without sending notes to a server', () 
   assert.match(html, /URL\.createObjectURL\(blob\)/);
   assert.match(html, /URL\.revokeObjectURL\(url\)/);
   assert.match(html, /progress: state/);
+  // The file must end in a real newline. A "\\n" in the source writes a literal backslash and n,
+  // which makes the downloaded JSON invalid.
+  assert.match(html, /JSON\.stringify\(payload, null, 2\) \+ "\\n"/);
+  assert.doesNotMatch(html, /JSON\.stringify\(payload, null, 2\) \+ "\\\\n"/);
 });
