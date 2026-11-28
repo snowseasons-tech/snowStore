@@ -62,3 +62,16 @@ test('the public build publishes the course page and its data', () => {
   assert.ok(fs.existsSync(path.join(out, 'academy', 'social-media-marketing', 'course.js')));
   assert.ok(!fs.existsSync(path.join(out, 'hosted')), 'hosted/ must not be published');
 });
+
+test('learners can export their progress without sending notes to a server', () => {
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  assert.match(html, /Download my course progress/);
+  assert.match(html, /JSON\.stringify\(payload, null, 2\)/);
+  assert.match(html, /URL\.createObjectURL\(blob\)/);
+  assert.match(html, /URL\.revokeObjectURL\(url\)/);
+  assert.match(html, /progress: state/);
+  // The file must end in a real newline. A "\\n" in the source writes a literal backslash and n,
+  // which makes the downloaded JSON invalid.
+  assert.match(html, /JSON\.stringify\(payload, null, 2\) \+ "\\n"/);
+  assert.doesNotMatch(html, /JSON\.stringify\(payload, null, 2\) \+ "\\\\n"/);
+});
