@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free calculators for small businesses. Check invoice totals, lead goals, and book resale margins.">
+<link rel="canonical" href="https://snowseasonstech.store/calculators">
+<title>Small Business Calculators | Snow Seasons Tech</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1417;--panel:#152025;--line:#324149;--mint:#b9f492;--text:#f4f6ef;--muted:#afbec3;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#233c33,transparent 55%),var(--bg);color:var(--text)}a{color:var(--mint)}header,main,footer{width:min(1120px,calc(100% - 36px));margin:auto}header{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line)}header a{font-weight:750;text-decoration:none}main{padding:46px 0}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(2.5rem,7vw,5rem);max-width:780px;line-height:1.04;letter-spacing:-.065em}h2{font-size:1.55rem;line-height:1.2}p,small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:9px;margin:28px 0 16px}button,.cta{display:inline-block;padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}button[aria-pressed=true],.cta{background:var(--mint);color:#142818;border-color:transparent}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.card{border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:clamp(17px,4vw,30px)}.result{background:#1a2d28}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}label{display:grid;gap:5px;font-weight:650}input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}output{display:block;color:var(--mint);font-size:clamp(2.2rem,6vw,4rem);line-height:1.2;font-weight:800;overflow-wrap:anywhere}.out{min-height:105px}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#team{margin-top:20px}textarea{resize:vertical;min-height:100px}#campaign-output{margin-top:16px}footer{border-top:1px solid var(--line);padding:22px 0}summary{cursor:pointer;font-weight:750}details[open] summary{margin-bottom:16px}[hidden]{display:none!important}@media(max-width:650px){.layout,.fields{grid-template-columns:1fr}main{padding-top:26px}}
+</style>
+</head>
+<body>
+<header><a href="https://snowseasonstech.store/">Snow Seasons Tech</a><a href="https://snowseasonstech.store/products.html">Browse the store ↗</a></header>
+<main>
+<h1>Run the numbers before you decide.</h1>
+<p>Check an invoice, work out how many leads you need, or see whether a used book is worth reselling.</p>
+<nav aria-label="Choose a calculator" id="tools">
+<button type="button" data-tool="invoice">Invoice total</button>
+<button type="button" data-tool="leads">Lead goal</button>
+<button type="button" data-tool="books">Book resale margin</button>
+</nav>
+<div class="layout">
+<section class="card" aria-labelledby="calc-title"><h2 id="calc-title"></h2><p id="calc-description"></p>
+<form id="calculator"><div class="fields" id="fields"></div></form>
+</section>
+<section class="card result" aria-label="Result and suggested product">
+<div class="out" aria-live="polite"><strong id="metric"></strong><output id="number"></output><p id="detail"></p></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2 id="product"></h2><p id="product-description"></p>
+<div class="actions"><a class="cta" id="buy">View product in store ↗</a><a id="demo">Try the product demo ↗</a></div>
+</section>
+</div>
+<details class="card" id="team">
+<summary>Campaign builder</summary>
+<p>Draft a post and tag the link by channel. Host this page at the public URL before sharing.</p>
+<form id="campaign" class="fields">
+<label>Public calculator URL<input name="url" type="url" value="https://snowseasonstech.store/calculators.html" required></label>
+<label>Calculator<select name="tool"><option value="invoice">Invoice total</option><option value="leads">Lead goal</option><option value="books">Book resale margin</option></select></label>
+<label>Channel<select name="channel"><option value="linkedin">LinkedIn</option><option value="facebook">Facebook</option><option value="newsletter">Newsletter</option><option value="website">Website</option></select></label>
+<label>Campaign name<input name="name" maxlength="70" placeholder="winter-small-business-tools" required></label>
+<div><button class="cta" type="submit">Build campaign</button></div>
+</form>
+<div id="campaign-output" hidden>
+<label>Campaign link<input id="campaign-link" readonly></label>
+<label>Post draft<textarea id="post"></textarea></label>
+<div class="actions"><button type="button" id="copy">Copy post</button><button type="button" id="copy-link">Copy link</button></div>
+</div>
+<p id="status" role="status"></p>
+</details>
+</main>
+<footer><small>Calculations run in your browser. The store has current pricing and purchase options.</small></footer>
+<script>
+'use strict';
+const store = 'https://snowseasonstech.store';
+const money = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+const integer = new Intl.NumberFormat('en-US');
+const round = value => Math.round((value + Number.EPSILON) * 100) / 100;
+const currency = value => money.format(round(value));
+const tools = {
+  invoice: {
+    title:'Invoice total', prompt:'Enter your subtotal, discount, and the tax rate you want to apply.',
+    fields:[['Subtotal ($)',750,10000000],['Discount (%)',0,100],['Tax (%)',0,100]],
+    product:'Invoice & Biller', slug:'invoice-generator',
+    description:'Create invoices in your browser and save them as PDFs.',
+    post:'Need a quick total before sending an invoice? Check the subtotal, discount, and tax with this free calculator.',
+    calculate([subtotal,discount,tax]) {
+      const afterDiscount = round(round(subtotal) - round(subtotal * discount / 100));
+      const taxAmount = round(afterDiscount * tax / 100);
+      return ['Invoice total',currency(afterDiscount + taxAmount),currency(afterDiscount) + ' after discount · ' + currency(taxAmount) + ' tax'];
+    }
+  },
+  leads: {
+    title:'Lead goal', prompt:'Enter your sales goal and the percentage of leads you usually close.',
+    fields:[['Sales goal',10,100000,1],['Close rate (%)',25,100,.01,.01]],
+    product:'Lead Generator', slug:'lead-generator',
+    description:'Track leads and follow-ups in a sales pipeline.',
+    post:'How many leads do you need to hit your sales goal? Try this free calculator with your own close rate.',
+    calculate([goal,rate]) {
+      return ['Estimated leads needed',integer.format(Math.ceil(goal * 10000 / Math.round(rate * 100))),integer.format(goal) + ' sales at a ' + rate + '% close rate'];
+    }
+  },
+  books: {
+    title:'Book resale margin', prompt:'Enter the expected selling price and what the sale will cost you.',
+    fields:[['Selling price ($)',24,10000000],['Book cost ($)',6,10000000],['Shipping and packing ($)',5,10000000],['Selling fee (%)',15,100]],
+    product:'BookScan Live', slug:'bookscan',
+    description:'Look up a book by ISBN and run a quick resale profit check.',
+    post:'Is that used book worth flipping? Check your expected profit after sourcing, shipping, and fees.',
+    calculate([price,cost,shipping,rate]) {
+      const profit = round(price - cost - shipping - round(price * rate / 100));
+      return ['Estimated profit',currency(profit),price > 0 ? (profit / price * 100).toFixed(1) + '% margin on the selling price' : 'Margin requires a selling price above zero.'];
+    }
+  }
+};
+const id = name => document.getElementById(name);
+const campaign = id('campaign');
+const params = new URLSearchParams(location.search);
+const tags = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+const validTool = key => Object.hasOwn(tools,key);
+let active;
+function destination(path, fragment, content) {
+  const url = new URL(path, store);
+  for (const tag of tags) {
+    const value = params.get(tag);
+    if (value && value.length <= 120) url.searchParams.set(tag,value);
+  }
+  if (!url.searchParams.has('utm_source')) url.searchParams.set('utm_source','business_calculators');
+  if (!url.searchParams.has('utm_medium')) url.searchParams.set('utm_medium','referral');
+  if (!url.searchParams.has('utm_content')) url.searchParams.set('utm_content',content);
+  url.hash = fragment;
+  return url.href;
+}
+function calculate() {
+  const inputs = [...id('fields').querySelectorAll('input')];
+  const valid = inputs.every(input => input.validity.valid && Number.isFinite(input.valueAsNumber));
+  const [metric, number, detail] = valid
+    ? active.calculate(inputs.map(input => input.valueAsNumber))
+    : ['Check your inputs','—','Enter a value within the allowed range for each field.'];
+  id('metric').textContent = metric;
+  id('number').textContent = number;
+  id('detail').textContent = detail;
+}
+function showTool(key) {
+  active = tools[key];
+  id('calc-title').textContent = active.title;
+  id('calc-description').textContent = active.prompt;
+  id('product').textContent = active.product;
+  id('product-description').textContent = active.description;
+  id('buy').href = destination('/products.html',active.slug,key);
+  id('demo').href = destination('/demos/' + active.slug + '.html','',key);
+  id('fields').replaceChildren(...active.fields.map(([name,value,max,step=.01,min=0]) => {
+    const label = document.createElement('label');
+    label.textContent = name;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = min;
+    input.max = max;
+    input.step = step;
+    input.required = true;
+    input.value = value;
+    label.append(input);
+    return label;
+  }));
+  for (const button of id('tools').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed',String(button.dataset.tool === key));
+  }
+  campaign.elements.tool.value = key;
+  calculate();
+}
+id('tools').addEventListener('click',event => {
+  const key = event.target.closest('button')?.dataset.tool;
+  if (validTool(key)) showTool(key);
+});
+id('calculator').addEventListener('input',calculate);
+id('calculator').addEventListener('submit',event => event.preventDefault());
+campaign.addEventListener('input',() => {
+  id('campaign-output').hidden = true;
+  id('status').textContent = '';
+});
+campaign.addEventListener('submit',event => {
+  event.preventDefault();
+  const form = new FormData(campaign);
+  const name = form.get('name').trim();
+  let url;
+  try {
+    url = new URL(form.get('url'));
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
+  } catch {
+    id('status').textContent = 'Enter a public HTTPS address with no username or password.';
+    return;
+  }
+  if (!name) {
+    id('status').textContent = 'Enter a campaign name.';
+    return;
+  }
+  const channel = form.get('channel');
+  const key = form.get('tool');
+  const medium = {linkedin:'social',facebook:'social',newsletter:'email',website:'referral'}[channel];
+  url.hash = '';
+  for (const tag of tags) url.searchParams.delete(tag);
+  for (const [tag,value] of Object.entries({tool:key,utm_source:channel,utm_medium:medium,utm_campaign:name,utm_content:key})) {
+    url.searchParams.set(tag,value);
+  }
+  id('campaign-link').value = url.href;
+  id('post').value = tools[key].post + '\n\n' + url.href;
+  id('campaign-output').hidden = false;
+  id('status').textContent = 'Campaign ready to copy.';
+});
+async function copy(field) {
+  const element = id(field);
+  try {
+    await navigator.clipboard.writeText(element.value);
+    id('status').textContent = 'Copied.';
+  } catch {
+    element.focus();
+    element.select();
+    id('status').textContent = 'Text selected. Copy it with your keyboard or browser menu.';
+  }
+}
+id('copy').addEventListener('click',() => copy('post'));
+id('copy-link').addEventListener('click',() => copy('campaign-link'));
+showTool(validTool(params.get('tool')) ? params.get('tool') : 'invoice');
+</script>
+</body>
+</html>
