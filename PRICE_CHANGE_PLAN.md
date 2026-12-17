@@ -2,7 +2,7 @@
 
 Source of truth: `SnowSeasonsTech_Standard_Pricing.md` (v1.0, effective Oct 28, 2026).
 Live prices checked against `https://snowseasonstech.store/api/products` on 2026-11-13.
-Status: **PLAN ONLY. Nothing in Stripe or the repo has been changed.**
+Status: **Largely executed in live Stripe. See the STATUS sections at the bottom; section D lists what is still open.**
 
 ## How the change works
 
@@ -156,3 +156,27 @@ Still open from section D: $1/$10 software prices, $0 products, SnowSocial rebui
 Public beta ended at your instruction. New prices created and checked on the live site: Operations & Lead Intelligence $350/mo, MailHub $300/mo, dotTracker $300/mo with 6m $1,800 and 12m $3,600. Archived: the three $10 beta prices, the three 75% monthly prices, and dotTracker's old 1w ($41.25 and original $55), 6m and 12m prices (75% and original). The weekly option is retired.
 The one dotTracker subscription is the owner's own test (100%-off coupon), so no notice or amendment is needed (see section E).
 Rollback for any archived price: set `active=true`.
+
+## STATUS UPDATE: software beta ended, list prices restored (2026-11-14)
+
+Public beta ended at your instruction for the nine software products. The 14 beta and 25% "new customer" prices below are archived, so each product's original list price is now the newest active price. The live site (`/api/products`) was checked afterwards and shows:
+
+| Product | Price now | Archived |
+|---|---:|---|
+| `local-seo-platform` (Local Launch) | 99 | $10 price `price_1UX5EcPM6gpd3uZBN6SCUgZW` |
+| `lead-generator` | 79 | $1 price `price_1UX5KAPM6gpd3uZBb6xJmCiQ` |
+| `bookscan` | 19 | `price_1UZ92nPM6gpd3uZBB60iffF7` (beta), `price_1UZ8jMPM6gpd3uZBRe4PqeCd` (25%) |
+| `invoice-generator` | 19 | `price_1UZ92oPM6gpd3uZBw8eLPel8`, `price_1UZ8jYPM6gpd3uZBSdwqyUtb` |
+| `blog-gen` | 39 | `price_1UZ92oPM6gpd3uZBCkJaaRP4`, `price_1UZ8jXPM6gpd3uZBER0SPgIv` |
+| `page-builder` | 49 | `price_1UZ96RPM6gpd3uZBxT3Gmhlf`, `price_1UZ8jXPM6gpd3uZBXBfyYEbb` |
+| `saas-financial-engine` | 49 | `price_1UZ96SPM6gpd3uZBP3nIAX4a`, `price_1UZ8jYPM6gpd3uZB4YLdArbW` |
+| `gbp-analytics-dashboard` | 79 | `price_1UZ92oPM6gpd3uZB6wrQ978y`, `price_1UZ8jZPM6gpd3uZBsRzCSIAt` |
+| `booking-app` | 39 | none (already at list) |
+
+Notes:
+- `saas-financial-engine` list is $49, an earlier deliberate drop from $99. The old $99 price (`price_1UVs7fPM6gpd3uZBvVbYUvjn`) is still active but older, so the $49 price wins.
+- The $1 and $10 prices on Lead Generator and Local Launch had no beta label; they were treated as tripwire prices and restored to $79 and $99. `local-launch.html` and `local-launch-care.html` already say $99.
+- `snowstore-demos.html` still has a testimonial that mentions a "$1 tripwire" (marketing copy, left as is).
+- Rollback for any archived price: set `active=true`.
+
+Still open from section D: $0 cookbook and tutorial products, SnowSocial rebuild, Photo Avatar Pack, Basic vs Standard maintenance copy.
