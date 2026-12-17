@@ -180,3 +180,18 @@ Notes:
 - Rollback for any archived price: set `active=true`.
 
 Still open from section D: $0 cookbook and tutorial products, SnowSocial rebuild, Photo Avatar Pack, Basic vs Standard maintenance copy.
+
+## STATUS UPDATE: the nine $0 products are free lead magnets (2026-12-17)
+
+Section D item 4 is settled by a read-only check of live Stripe and the storefront; nothing was changed.
+
+Products: `creator-code-cookbook`, `small-business-project-cookbook`, `html-for-small-business`, `javascript-for-small-business`, `css-tailwind-for-small-business`, `jekyll-html-js-project`, `bash-for-small-business`, `python-for-small-business`, `sql-for-small-business`.
+
+- Each has exactly one Stripe price, active at $0, and no archived higher price, so no real price was replaced.
+- All nine prices were created together (about Nov 2) by a script and carry `store_product_id` metadata.
+- `products.html` shows any $0 price as "Free" with a "Download free" button, and has a "Business Academy (free)" section. The Bash and Python cards say "Free starter lesson and four course sessions".
+- Each product points to a real ZIP in the catalog.
+- Caveat: every price has Stripe metadata `release_status: draft`. This matches the storefront note "Updates: free until this product reaches Production", but it is unconfirmed whether they stay free once they reach production. Decide that before any of them are priced.
+
+Still open from section D: SnowSocial rebuild, Photo Avatar Pack, Basic vs Standard maintenance copy.
+
